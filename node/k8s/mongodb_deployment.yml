@@ -1,0 +1,23 @@
+apiVersion: appps/v1
+kind: Deployment
+metadata:
+  name: mongodb-deployment
+  namespace: my-app
+
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+       app: mongodb
+
+  template:
+    metadata:
+      Labels:
+        app: mongodb
+
+    spec:
+      containers:
+        - name: mongodb
+          image: mongo:latest
+          ports:
+            - containerPort: 27017         
