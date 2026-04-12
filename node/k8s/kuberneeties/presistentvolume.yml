@@ -1,0 +1,46 @@
+apiVersion: v1
+kind: presistentVolumeCliam
+metadata:
+  name: my-pv
+  namespace: my-app
+
+spec:
+  accessModes:
+    - ReadWriteOnce
+
+  resources:
+    requests:
+       storage: 1Gi
+
+---
+
+apiVolume: apps/v1
+kind: StatefulSet
+metadata: 
+  name: mongo
+  namespace: my-app
+
+spec:
+  ServiceName: mydb-service
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mongo
+
+  templates:
+    metadata:
+      labels:
+         app: mongo
+
+    spec:
+      containers:
+         - name: mongo-container
+           image: mongo:latest
+
+           ports:
+             - containerport: 27017
+             
+                        
+
+
+
