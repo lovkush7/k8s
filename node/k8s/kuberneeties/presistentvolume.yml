@@ -39,8 +39,104 @@ spec:
 
            ports:
              - containerport: 27017
+
+           volumeMounts: 
+              - name: mongo-data
+                mountPath: data/db
+
+VolumeCliamTemplates:
+  - metadata:
+        name: mongo-data
+
+    spec:
+      accessMode: ["ReadWriteOnce"]
+      resources:
+        requests:
+          storage: 1Gi                      
              
                         
+---
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+   name: mongo-config
+   namespace: my-app
+
+data:
+  APP_ENV: production
+  PORT: "8000"
+      
+
+---
+#appp ko ho deployment
+
+apiVersion: apps/v1
+kind: Deployment
+metadata: 
+  name: app
+  namespace: my-app
+
+spec:
+  replicas: 2
+  selector: 
+    matchLabels:
+      app: my-nodeapp
+
+  templates:
+    metadata:
+      Labels:
+        app: my-nodeapp
+
+    spec:
+      container:
+       - name: node 
+         image: lovkush/k8s-app
+         ports:
+           containerPort: 80
+#secret
+         env:
+           name: mongo
+           ValueFrom:           
+             SecretKeyRef:
+               name: app-secret
+               key: mongo_uri
+
+          #config
+
+             name: app-config
+             ValueFrom:
+               configMapKeyRef:
+                  name: mongo-config
+                  key: App_Env
+
+
+           #resources limit
+      resources:
+        request:
+          memory: "128mi"
+          cpu: "100mb"
+        limits:
+          memory: "256mi"
+          cpu: "200mb"
+
+      livenessProbe:
+        httpGet:
+          path: /
+          port: 8000
+        initialDelaySeconds: 10
+        periodSeconds: 10
+
+      readinessProbe:
+        httpGet:
+          path: /
+          port: 8000
+
+        initialDelaySeconds: 5
+        periodSeconds: 5     
+
+
+
 
 
 
